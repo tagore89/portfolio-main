@@ -41,13 +41,21 @@ app.post("/api/requests", async (req, res) => {
     // Respond once saved; email in background so SMTP delays never hang the form.
     res.status(201).json({ ok: true, id: saved._id });
 
-    transporter.sendMail({
-      from: process.env.MAIL_USER,
+    const mail = {
       to: process.env.NOTIFY_EMAIL || process.env.MAIL_USER,
       replyTo: email,
       subject: `New portfolio request from ${name}${subject ? ": " + subject : ""}`,
       text: `Name: ${name}\nEmail: ${email}\nSubject: ${subject || "-"}\n\n${message}\n\nSaved in MongoDB at ${saved.createdAt.toISOString()} (id: ${saved._id})`
-    }).then(() => console.log("Notification email sent"))
+    };
+    // Render free tier blocks SMTP, so prefer Resend's HTTPS API when configured.
+    const send = process.env.RESEND_API_KEY
+      ? fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ from: "Portfolio <onboarding@resend.dev>", to: [mail.to], reply_to: mail.replyTo, subject: mail.subject, text: mail.text })
+        }).then(async r => { if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`); })
+      : transporter.sendMail({ from: process.env.MAIL_USER, ...mail });
+    Promise.resolve(send).then(() => console.log("Notification email sent"))
       .catch(err => console.error("Notification email failed:", err.message));
   } catch (err) {
     console.error(err);
