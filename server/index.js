@@ -22,7 +22,10 @@ const Request = mongoose.model("Request", new mongoose.Schema({
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
-  auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_APP_PASSWORD }
+  auth: { user: process.env.MAIL_USER, pass: (process.env.MAIL_APP_PASSWORD || "").replace(/\s+/g, "") },
+  connectionTimeout: 15000,
+  greetingTimeout: 15000,
+  socketTimeout: 20000
 });
 
 app.get("/", (_req, res) => res.json({ ok: true, service: "portfolio-backend" }));
@@ -35,15 +38,17 @@ app.post("/api/requests", async (req, res) => {
 
     const saved = await Request.create({ name, email, subject, message });
 
-    await transporter.sendMail({
+    // Respond once saved; email in background so SMTP delays never hang the form.
+    res.status(201).json({ ok: true, id: saved._id });
+
+    transporter.sendMail({
       from: process.env.MAIL_USER,
       to: process.env.NOTIFY_EMAIL || process.env.MAIL_USER,
       replyTo: email,
       subject: `New portfolio request from ${name}${subject ? ": " + subject : ""}`,
       text: `Name: ${name}\nEmail: ${email}\nSubject: ${subject || "-"}\n\n${message}\n\nSaved in MongoDB at ${saved.createdAt.toISOString()} (id: ${saved._id})`
-    });
-
-    res.status(201).json({ ok: true, id: saved._id });
+    }).then(() => console.log("Notification email sent"))
+      .catch(err => console.error("Notification email failed:", err.message));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to save request" });
