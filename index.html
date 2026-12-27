@@ -301,8 +301,38 @@
   .to-top:hover{background:#fff;color:var(--ink)}
 
   /* reveal */
-  .reveal{opacity:.22;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
-  .reveal.in{opacity:1;transform:none}
+  .reveal{opacity:0;transform:translateY(44px) scale(.985);filter:blur(6px);transition:opacity .9s ease,transform 1s cubic-bezier(.16,1,.3,1),filter .9s ease;will-change:opacity,transform,filter}
+  .reveal.in{opacity:1;transform:none;filter:blur(0)}
+  /* --- extraordinary motion layer --- */
+  body{animation:pageIn 1.1s ease both}
+  @keyframes pageIn{from{opacity:0}to{opacity:1}}
+  .hero-name h1{background:linear-gradient(100deg,#111 20%,#8a6d3b 38%,#111 55%,#555 72%,#111 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s ease-in-out infinite,heroUp 1.2s cubic-bezier(.16,1,.3,1) both}
+  @keyframes sheen{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}
+  @keyframes heroUp{from{opacity:0;transform:translateY(60px);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+  .hero-note,.hero-kicker,.hero-sub,.hero-socials{animation:heroUp 1.1s cubic-bezier(.16,1,.3,1) both}
+  .hero-note{animation-delay:.15s}.hero-kicker{animation-delay:.3s}.hero-sub{animation-delay:.55s}.hero-socials{animation-delay:.75s}
+  .ring-zone{animation:heroUp 1.4s .35s cubic-bezier(.16,1,.3,1) both}
+  .ghost{animation:ghostFloat 9s ease-in-out infinite}
+  .ghost-03{animation-delay:-4.5s}
+  @keyframes ghostFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+  .scatter{animation:scatterPulse 5s ease-in-out infinite}
+  .s2{animation-delay:-1.2s}.s3{animation-delay:-2.4s}.s4{animation-delay:-3.6s}
+  @keyframes scatterPulse{0%,100%{opacity:.45}50%{opacity:1}}
+  .arrow-badge i{display:inline-block;animation:arrowNudge 2.2s ease-in-out infinite}
+  @keyframes arrowNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+  .project,.exp,.cert,.tool,.edu,.stat,.fact{transition:transform .55s cubic-bezier(.16,1,.3,1),background-color .55s ease,box-shadow .55s ease}
+  .project:hover,.exp:hover,.cert:hover{transform:translateX(10px)}
+  .tool:hover,.edu:hover,.stat:hover{transform:translateY(-8px)}
+  .btn{transition:transform .35s cubic-bezier(.16,1,.3,1),background-color .35s ease,color .35s ease}
+  .btn:hover{transform:translateY(-3px) scale(1.02)}
+  .label{animation:labelGlow 6s ease-in-out infinite}
+  @keyframes labelGlow{0%,100%{opacity:.75}50%{opacity:1}}
+  .thick{transform-origin:left;animation:thickGrow 1.6s cubic-bezier(.16,1,.3,1) both}
+  @keyframes thickGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  #send-request{opacity:0;transform:translateY(44px);transition:opacity .9s ease,transform 1s cubic-bezier(.16,1,.3,1)}
+  #send-request.in{opacity:1;transform:none}
+  #send-request input,#send-request textarea{transition:border-color .3s ease,box-shadow .3s ease,transform .3s ease}
+  #send-request input:focus,#send-request textarea:focus{outline:none;box-shadow:0 10px 30px rgba(0,0,0,.12);transform:translateY(-2px)}
 
   /* ---------- responsive ---------- */
   @media (max-width:1020px){
@@ -749,9 +779,10 @@
   } else {
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(entry){
-        if (entry.isIntersecting) { entry.target.classList.add("in"); io.unobserve(entry.target); }
+        /* fade in on entry, fade back out when scrolled away */
+        entry.target.classList.toggle("in", entry.isIntersecting);
       });
-    }, { threshold: 0.05, rootMargin: "0px 0px 140px 0px" });
+    }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
     revealEls.forEach(function(el){ io.observe(el); });
   }
 
@@ -831,6 +862,16 @@
       e.target.reset();
     } catch { status.textContent = "Could not send. Please email me instead."; }
   });
+</script>
+<script>
+  (function(){
+    var el = document.getElementById("send-request");
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) { el.classList.add("in"); return; }
+    new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ el.classList.toggle("in", e.isIntersecting); });
+    }, { threshold: 0.12 }).observe(el);
+  })();
 </script>
 </body>
 </html>
