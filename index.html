@@ -353,6 +353,38 @@
   .stat b{display:inline-block}
   .cursor-dot{position:fixed;width:14px;height:14px;border:2px solid #8a6d3b;border-radius:50%;pointer-events:none;z-index:998;transform:translate(-50%,-50%);transition:width .25s,height .25s,opacity .4s;opacity:0}
   @media (hover:none){.cursor-dot{display:none}}
+  /* --- vehicles that reveal project text --- */
+  .project{position:relative;overflow:hidden}
+  .vehicle{position:absolute;left:-160px;top:38%;font-size:96px;line-height:1;z-index:5;pointer-events:none;opacity:0;filter:drop-shadow(0 14px 18px rgba(0,0,0,.25))}
+  .vehicle::after{content:"";position:absolute;right:105%;top:55%;width:180px;border-top:4px dashed rgba(138,109,59,.75)}
+  .project .p-main,.project .p-desc{clip-path:inset(0 100% 0 0);transition:clip-path 1.5s cubic-bezier(.6,0,.2,1) .35s}
+  .project.in .p-main,.project.in .p-desc{clip-path:inset(0 0 0 0)}
+  .project.in .vehicle-plane{animation:flyAway 2.4s cubic-bezier(.45,0,.25,1) forwards}
+  @keyframes flyAway{
+    0%{left:-160px;top:55%;opacity:0;transform:rotate(8deg) scale(.8)}
+    12%{opacity:1}
+    55%{top:28%;transform:rotate(-6deg) scale(1.05)}
+    100%{left:108%;top:2%;opacity:0;transform:rotate(-18deg) scale(1.15)}
+  }
+  .project.in .vehicle-bus{animation:driveAway 2.6s cubic-bezier(.45,0,.25,1) forwards}
+  @keyframes driveAway{
+    0%{left:-170px;top:52%;opacity:0;transform:scaleX(-1)}
+    12%{opacity:1}
+    30%{top:49%}
+    45%{top:52%}
+    60%{top:49%}
+    100%{left:108%;top:52%;opacity:0;transform:scaleX(-1)}
+  }
+  /* grievance: megaphone + rising voices */
+  .voices{position:absolute;right:4%;top:8%;z-index:3;pointer-events:none}
+  .voices .mega{display:inline-block;font-size:84px;animation:megaShake 2.4s ease-in-out infinite;filter:drop-shadow(0 12px 16px rgba(0,0,0,.4))}
+  @keyframes megaShake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.08)}}
+  .voices .bubble{position:absolute;font-size:34px;opacity:0;animation:bubbleRise 3.6s ease-in infinite}
+  .voices .b1{right:90px;top:10px}
+  .voices .b2{right:130px;top:46px;animation-delay:1.2s;font-size:28px}
+  .voices .b3{right:70px;top:70px;animation-delay:2.4s;font-size:24px}
+  @keyframes bubbleRise{0%{opacity:0;transform:translateY(26px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-70px) scale(1.15)}}
+  @media (max-width:700px){.vehicle{font-size:64px}.voices .mega{font-size:52px}.voices{top:3%}}
 
   /* ---------- responsive ---------- */
   @media (max-width:1020px){
@@ -546,6 +578,7 @@
     </div>
 
     <article class="project reveal">
+      <span class="vehicle vehicle-plane" aria-hidden="true">✈️</span>
       <span class="p-num" aria-hidden="true">01</span>
       <div class="p-main">
         <h3>Airline Reservation System</h3>
@@ -564,6 +597,7 @@
     </article>
 
     <article class="project reveal">
+      <span class="vehicle vehicle-bus" aria-hidden="true">🚌</span>
       <span class="p-num" aria-hidden="true">02</span>
       <div class="p-main">
         <h3>Bus Ticket Booking System</h3>
@@ -704,6 +738,7 @@
 
   <!-- ================= LEADERSHIP ================= -->
   <section class="leader" id="leadership">
+    <div class="voices" aria-hidden="true"><span class="mega">📣</span><span class="bubble b1">💬</span><span class="bubble b2">🗣️</span><span class="bubble b3">💬</span></div>
     <span class="label">06 <span class="serif">Leadership</span></span>
     <div class="leader-grid">
       <div class="leader-big reveal">400+<small>STUDENTS WHOSE GRIEVANCES<br>WERE HEARD &amp; ACTED ON</small></div>
