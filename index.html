@@ -339,6 +339,9 @@
   #preloader.done{opacity:0;visibility:hidden}
   #preloader .spin{font-size:54px;animation:spin 1.6s linear infinite}
   #preloader p{letter-spacing:.35em;font-size:12px;animation:scatterPulse 1.4s ease-in-out infinite}
+  #preloader .load-bar{width:min(280px,70vw);height:4px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+  #preloader .load-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6d3b,#d4af37);border-radius:99px;transition:width .15s ease}
+  #preloader .load-pct{letter-spacing:.2em;font-size:13px;font-weight:800;color:#d4af37;animation:none}
   .marquee{overflow:hidden;background:#111;color:#fff;padding:14px 0;transform:rotate(-1.2deg) scale(1.02);margin:30px 0}
   .marquee-track{display:flex;gap:48px;white-space:nowrap;width:max-content;animation:marquee 22s linear infinite;font-weight:700;letter-spacing:.18em}
   .marquee:hover .marquee-track{animation-play-state:paused}
@@ -456,7 +459,7 @@
 <body>
 <canvas id="particles" aria-hidden="true"></canvas>
 <div id="progress" aria-hidden="true"></div>
-<div id="preloader" aria-hidden="true"><span class="spin">◎</span><p>PHANINDRA</p></div>
+<div id="preloader" aria-hidden="true"><span class="spin">◎</span><p>PHANINDRA</p><div class="load-bar"><span id="loadFill"></span></div><p class="load-pct" id="loadPct">0%</p></div>
 <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 
 <a class="bar bar-left" href="#top" aria-label="Phanindra — back to top">
@@ -954,9 +957,20 @@
   (function(){
     /* preloader fade-out */
     var pre = document.getElementById("preloader");
-    function hidePre(){ if (pre) pre.classList.add("done"); }
-    window.addEventListener("load", function(){ setTimeout(hidePre, 450); });
-    setTimeout(hidePre, 2200);
+    var fill = document.getElementById("loadFill"), pct = document.getElementById("loadPct");
+    var progress = 0, loaded = false;
+    window.addEventListener("load", function(){ loaded = true; });
+    var timer = setInterval(function(){
+      progress += loaded ? 14 : Math.random() * 9 + 2;
+      if (!loaded && progress > 88) progress = 88;
+      if (progress >= 100) {
+        progress = 100; clearInterval(timer);
+        setTimeout(function(){ if (pre) pre.classList.add("done"); }, 320);
+      }
+      if (fill) fill.style.width = progress + "%";
+      if (pct) pct.textContent = Math.floor(progress) + "%";
+    }, 110);
+    setTimeout(function(){ loaded = true; }, 2600);
 
     /* scroll progress bar */
     var bar = document.getElementById("progress");
