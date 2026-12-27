@@ -847,6 +847,9 @@
 <script>
   // After deploying the backend (Render/Railway), replace this with its URL:
   const API_BASE = "https://portfolio-main-backend-nzok.onrender.com";
+  // Warm up the free-tier backend as soon as the page loads,
+  // so it is awake by the time someone fills the form.
+  fetch(API_BASE + "/api/requests", { method: "GET" }).catch(() => {});
   document.getElementById("request-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("request-status");
