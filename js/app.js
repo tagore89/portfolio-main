@@ -231,3 +231,76 @@
     });
   }
 })();
+
+/* --- level 4: Lucky's ideas (2026-12-27) --- */
+(function(){
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) return;
+
+  /* shine sweep styles for project + certificate cards */
+  var style = document.createElement("style");
+  style.textContent =
+    ".cert{position:relative;overflow:hidden}" +
+    ".project::after,.cert::after{content:'';position:absolute;top:0;bottom:0;left:-70%;width:45%;" +
+    "background:linear-gradient(105deg,transparent,rgba(212,175,105,.28),transparent);" +
+    "transform:skewX(-18deg);pointer-events:none;z-index:4}" +
+    ".project:hover::after,.cert:hover::after,.cert:focus-visible::after{left:125%;transition:left .9s ease}" +
+    ".hero-name h1{cursor:pointer}" +
+    ".gold-bit{position:fixed;z-index:999;pointer-events:none;border-radius:2px}";
+  document.head.appendChild(style);
+
+  /* decode/scramble section labels as they scroll into view */
+  var glyphs = "◎✦/\\<>#01";
+  function scramble(el){
+    var original = el.textContent, frame = 0, total = 22;
+    var timer = setInterval(function(){
+      frame++;
+      var settled = Math.floor((frame / total) * original.length);
+      var out = original.slice(0, settled);
+      for (var i = settled; i < original.length; i++) {
+        out += original[i] === " " ? " " : glyphs[Math.floor(Math.random() * glyphs.length)];
+      }
+      el.textContent = out;
+      if (frame >= total) { clearInterval(timer); el.textContent = original; }
+    }, 34);
+  }
+  if ("IntersectionObserver" in window) {
+    var lo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (!e.isIntersecting) return;
+        scramble(e.target);
+        lo.unobserve(e.target);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll(".label .serif").forEach(function(el){ lo.observe(el); });
+  }
+
+  /* hidden delight: click the big name, gold burst */
+  var name = document.querySelector(".hero-name h1");
+  if (name) {
+    name.title = "Psst — click me";
+    name.addEventListener("click", function(ev){
+      var colors = ["#d4af69", "#b49a77", "#111110", "#e8d5a8"];
+      for (var i = 0; i < 30; i++) {
+        var bit = document.createElement("span");
+        bit.className = "gold-bit";
+        var size = 5 + Math.random() * 7;
+        bit.style.width = size + "px";
+        bit.style.height = size * (Math.random() > .5 ? 1 : .45) + "px";
+        bit.style.background = colors[i % colors.length];
+        bit.style.left = ev.clientX + "px";
+        bit.style.top = ev.clientY + "px";
+        document.body.appendChild(bit);
+        var angle = Math.random() * Math.PI * 2;
+        var dist = 90 + Math.random() * 230;
+        var dx = Math.cos(angle) * dist;
+        var dy = Math.sin(angle) * dist - 90;
+        var anim = bit.animate([
+          { transform: "translate(-50%,-50%) rotate(0deg)", opacity: 1 },
+          { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + (dy + 260) + "px)) rotate(" + (Math.random() * 540 - 270) + "deg)", opacity: 0 }
+        ], { duration: 950 + Math.random() * 550, easing: "cubic-bezier(.17,.67,.35,1)" });
+        (function(b){ anim.onfinish = function(){ b.remove(); }; })(bit);
+      }
+    });
+  }
+})();
